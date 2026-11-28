@@ -67,10 +67,11 @@ compiler-unavailable error. Production builds never silently use the sample.
 ## Live Rust Counter
 
 The canonical Rust Counter is precompiled from `tests/rust/Counter.svelte` by
-`examples/counter-web` and bundled from `src/counter-web/`. Rust mode compiles
-the source for generated-code/IR display, then mounts that precompiled component
-through the real `svelte-runtime` and `svelte-backend-web`. Clicks update the
-real DOM and scoped styles include the expected padding/radius.
+`examples/counter-web` and bundled from `src/counter-web/`. It combines the
+counter with a task list. Rust mode compiles the source for generated-code/IR
+display, then mounts that precompiled component through the real `svelte-runtime`
+and `svelte-backend-web`. Counter clicks and task add/clear actions update the
+real DOM and scoped styles.
 
 Editing the Rust source disables live mounting and falls back to inspection-only
 output because rustc does not run in this browser.

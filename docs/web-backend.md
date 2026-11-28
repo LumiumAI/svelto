@@ -9,6 +9,6 @@ Two mount modes are provided:
 
 ## Live Counter
 
-`examples/counter-web` compiles `tests/rust/Counter.svelte` during `build.rs` using the real Rust frontend/generator, includes the generated module, and exposes `mount_counter(element, initial)` through wasm-bindgen. The runtime is retained in thread-local storage so browser event callbacks remain valid; remounting disposes the previous runtime.
+`examples/counter-web` compiles `tests/rust/Counter.svelte` during `build.rs` using the real Rust frontend/generator, includes the generated module, and exposes `mount_counter(element, initial)` through wasm-bindgen. The demo combines a counter with a task list, exercising state, derived values, effects, conditionals, keyed lists, events, and scoped CSS. The runtime is retained in thread-local storage so browser event callbacks remain valid; remounting disposes the previous runtime.
 
 This is a precompiled component WASM example, not live rustc. The playground can execute this exact canonical Counter in Rust mode while arbitrary edited Rust sources remain inspection-only. Rebuilding the example regenerates the Counter module and wasm-pack artifacts.

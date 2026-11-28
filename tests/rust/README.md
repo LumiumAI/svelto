@@ -1,6 +1,6 @@
 # Rust vertical-slice fixtures
 
-- `Counter.svelte` covers props/defaults, mutable state, derived values, events, text bindings, and scoped CSS.
+- `Counter.svelte` combines a counter with an interactive todo list, covering props/defaults, mutable state, derived values, effects, events, `{#if}`, keyed `{#each}`, text bindings, and scoped CSS.
 - `TodoList.svelte` covers props, state, derived values, effects, `{#if}`, unkeyed `{#each}`, index aliases, reachable fallback content, event writes, and cleanup.
 - `KeyedList.svelte` covers keyed reconciliation, tuple item field reads, index updates, and node identity across reordering.
 - `NestedIf.svelte` covers nested branch switching and listener/scope cleanup.

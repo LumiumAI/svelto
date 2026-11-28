@@ -36,19 +36,24 @@ test("uses a flat two-pane layout with tabbed results", async ({ page }) => {
   await expect(page.locator("#output-view")).toBeHidden();
 });
 
-test("runs the precompiled Rust Counter and shows generated Rust and IR", async ({ page }) => {
+test("runs the precompiled Rust Counter and task list with generated Rust and IR", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#status")).toHaveText("Component mounted");
   await page.locator("#language").selectOption("rust");
   await page.locator("#run").click();
   await expect(page.locator("#status")).toHaveText("Rust Counter mounted");
-  const button = page.locator("#preview button");
+  const button = page.locator("#preview .counter button");
   await expect(button).toContainText("0 x 2 = 0");
+  await expect(page.locator("#preview h1")).toHaveText("Counter + tasks");
   await page.getByRole("tab", { name: "Compiled code" }).click();
   await expect(page.locator("#generated")).toContainText("Component IR");
   await page.getByRole("tab", { name: "Output" }).click();
   await button.click();
   await expect(button).toContainText("1 x 2 = 2");
+  await page.getByRole("button", { name: "Add task" }).click();
+  await expect(page.locator("#preview li")).toHaveText("1. Task 1");
+  await page.getByRole("button", { name: "Clear tasks" }).click();
+  await expect(page.locator("#preview")).toContainText("No tasks yet.");
   await expect(page.locator("#mode-note")).toContainText("precompiled Rust WASM");
   await expect(page.locator("#error-panel")).toBeHidden();
 });

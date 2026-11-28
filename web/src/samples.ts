@@ -1,3 +1,5 @@
+import rustCounterSource from "../../tests/rust/Counter.svelte?raw";
+
 export const DEFAULT_LUA_SOURCE = `<script lang="lua">
   local count = _state(0)
   local doubled = _derived(function()
@@ -18,23 +20,7 @@ end}>
 </style>
 `;
 
-export const DEFAULT_RUST_SOURCE = `<script lang="rs">
-  props! {
-    initial: i32 = 0,
-  }
-
-  let mut count = state!(initial);
-  let doubled = derived!(count * 2);
-</script>
-
-<button class="btn" onclick={|| count += 1}>
-  {count} x 2 = {doubled}
-</button>
-
-<style>
-  .btn { padding: 8px 16px; border-radius: 6px; }
-</style>
-`;
+export const DEFAULT_RUST_SOURCE = rustCounterSource;
 
 export const LUA_FALLBACK_MODULE = `local M = {}
 
