@@ -1,0 +1,20 @@
+[package]
+name = "svelte-gen-rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+svelte-ast = { workspace = true }
+svelte-lang-rust = { workspace = true }
+quote = { workspace = true }
+prettyplease = { workspace = true }
+proc-macro2 = { workspace = true }
+syn = { workspace = true, features = ["fold", "visit-mut"] }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+svelte-ir = { workspace = true }
+svelte-parser = { workspace = true }
+svelte-runtime = { workspace = true }

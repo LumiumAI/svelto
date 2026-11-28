@@ -1,0 +1,31 @@
+[package]
+name = "svelte-backend-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+svelte-runtime = { workspace = true }
+wasm-bindgen = { workspace = true }
+web-sys = { workspace = true, features = [
+    "Comment",
+    "Document",
+    "DomTokenList",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlElement",
+    "HtmlHeadElement",
+    "HtmlStyleElement",
+    "Node",
+    "ShadowRoot",
+    "ShadowRootInit",
+    "ShadowRootMode",
+    "Text",
+    "Window",
+] }
+js-sys = { workspace = true }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"

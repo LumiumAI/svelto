@@ -1,0 +1,15 @@
+[package]
+name = "svelte-gen-lua"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+svelte-ast = { workspace = true }
+svelte-lang-lua = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+svelte-ir = { workspace = true }
+svelte-parser = { workspace = true }

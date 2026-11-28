@@ -1,0 +1,3 @@
+default_lang = "rs"
+default_target = "rust"
+plugins = []

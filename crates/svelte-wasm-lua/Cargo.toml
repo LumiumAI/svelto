@@ -1,0 +1,24 @@
+[package]
+name = "svelte-wasm-lua"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+svelte-ast = { workspace = true }
+svelte-parser = { workspace = true }
+svelte-ir = { workspace = true }
+svelte-lang-lua = { workspace = true }
+svelte-gen-lua = { workspace = true }
+svelte-lang-rust = { workspace = true }
+svelte-gen-rust = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = { workspace = true }
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+# Lightning CSS uses getrandom on WASM; its JS backend also needs the cfg set by the build scripts.
+getrandom = { version = "0.3", default-features = false, features = ["wasm_js"] }

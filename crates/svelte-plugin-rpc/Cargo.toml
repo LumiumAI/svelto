@@ -1,0 +1,15 @@
+[package]
+name = "svelte-plugin-rpc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+svelte-ast = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[[bin]]
+name = "svelte-plugin-rpc-mock"
+path = "src/bin/mock_plugin.rs"

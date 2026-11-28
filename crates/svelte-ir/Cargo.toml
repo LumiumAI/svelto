@@ -1,0 +1,10 @@
+[package]
+name = "svelte-ir"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+svelte-ast = { workspace = true }
+svelte-css = { workspace = true }

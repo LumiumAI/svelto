@@ -1,0 +1,15 @@
+Official Svelte reference fixtures
+
+Source: Svelte (https://github.com/sveltejs/svelte)
+Version: svelte@5.59.2
+Tag object: aa99286284c8eb2865db3cbf10c7b7b77b65f5a8
+Commit: fbd5b0f4631814691134052c214c91d0d4315a9d
+Upstream suite: packages/svelte/tests/runtime-runes/samples
+
+The sample directories in this directory and the accompanying LICENSE are
+copied from the tag-pinned upstream source without modification. The README.md
+and this NOTICE document the selection and its intended use as semantic
+references for the svelto Rust port.
+
+Upstream copyright and licensing are retained in LICENSE. Use of the Svelte
+name is for attribution and does not imply endorsement.

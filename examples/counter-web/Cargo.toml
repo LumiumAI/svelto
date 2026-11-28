@@ -1,0 +1,23 @@
+[package]
+name = "counter-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Live browser Counter generated from tests/rust/Counter.svelte"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+svelte-runtime = { workspace = true }
+svelte-backend-web = { workspace = true }
+wasm-bindgen = { workspace = true }
+web-sys = { workspace = true, features = ["Element"] }
+console_error_panic_hook = "0.1"
+
+[build-dependencies]
+svelte-ast = { workspace = true }
+svelte-cli = { workspace = true }
+svelte-lang-rust = { workspace = true }
+svelte-gen-rust = { workspace = true }

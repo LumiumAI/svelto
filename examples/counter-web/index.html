@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>svelto · generated Counter</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #080b16;
+        color: #e9eeff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: clamp(1.25rem, 4vw, 3rem);
+        background:
+          radial-gradient(circle at 18% 10%, rgba(89, 212, 255, 0.16), transparent 32rem),
+          radial-gradient(circle at 85% 90%, rgba(147, 112, 255, 0.2), transparent 34rem),
+          linear-gradient(160deg, #0a0f20 0%, #080b16 52%, #0b0918 100%);
+      }
+
+      main {
+        width: min(46rem, 100%);
+      }
+
+      .eyebrow {
+        margin: 0 0 0.75rem;
+        font-size: 0.78rem;
+        font-weight: 650;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #7fdcca;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5.5vw, 3.4rem);
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+
+      h1 code {
+        padding: 0.04em 0.24em;
+        border: 1px solid rgba(137, 159, 255, 0.28);
+        border-radius: 0.3em;
+        background: rgba(107, 130, 255, 0.12);
+        font-size: 0.78em;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .lede {
+        max-width: 37rem;
+        margin: 1rem 0 0;
+        color: #a9b2d8;
+        font-size: 1.02rem;
+        line-height: 1.65;
+      }
+
+      .card {
+        margin-top: 1.75rem;
+        padding: clamp(1.25rem, 4vw, 2rem);
+        border: 1px solid rgba(132, 150, 220, 0.24);
+        border-radius: 1.5rem;
+        background:
+          linear-gradient(180deg, rgba(20, 27, 52, 0.9), rgba(12, 16, 32, 0.94));
+        box-shadow:
+          0 1.75rem 5rem rgba(0, 0, 0, 0.42),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(18px);
+      }
+
+      .mount-host {
+        min-height: 8.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        border: 1px dashed rgba(127, 220, 202, 0.32);
+        border-radius: 1.1rem;
+        background:
+          radial-gradient(circle at 50% 0%, rgba(127, 220, 202, 0.08), transparent 70%),
+          rgba(6, 10, 22, 0.6);
+      }
+
+      /* Base presentation only: padding and radius come from the generated,
+         scoped `.btn.svelte-…` rule that mount() injects. */
+      .mount-host button {
+        border: 0;
+        background: linear-gradient(135deg, #8ff3d6 0%, #68c4ff 58%, #8e9cff 100%);
+        color: #06101f;
+        font: inherit;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        cursor: pointer;
+        box-shadow:
+          0 0.9rem 2rem rgba(87, 196, 255, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        transition:
+          transform 140ms ease,
+          box-shadow 140ms ease,
+          filter 140ms ease;
+      }
+
+      .mount-host button:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow:
+          0 1.1rem 2.4rem rgba(87, 196, 255, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      }
+
+      .mount-host button:active {
+        transform: translateY(1px) scale(0.995);
+      }
+
+      .mount-host button:focus-visible {
+        outline: 2px solid #b9c7ff;
+        outline-offset: 3px;
+      }
+
+      .placeholder {
+        color: #7f8bb5;
+        font-size: 0.9rem;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1.1rem;
+      }
+
+      .toolbar button {
+        padding: 0.62rem 0.9rem;
+        border: 1px solid rgba(137, 159, 255, 0.28);
+        border-radius: 0.65rem;
+        background: rgba(107, 130, 255, 0.1);
+        color: #c7d1f7;
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 140ms ease,
+          border-color 140ms ease;
+      }
+
+      .toolbar button:hover {
+        border-color: rgba(137, 159, 255, 0.5);
+        background: rgba(107, 130, 255, 0.18);
+      }
+
+      .toolbar button:focus-visible {
+        outline: 2px solid #b9c7ff;
+        outline-offset: 2px;
+      }
+
+      .status {
+        min-height: 1.5rem;
+        margin: 0.9rem 0 0;
+        color: #8591ba;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        line-height: 1.55;
+      }
+
+      .status.error {
+        color: #ff9fae;
+      }
+
+      .hint {
+        margin: 1.25rem 0 0;
+        color: #6f7ba4;
+        font-size: 0.82rem;
+        line-height: 1.6;
+      }
+
+      .hint code {
+        padding: 0.1em 0.35em;
+        border-radius: 0.35em;
+        background: rgba(137, 159, 255, 0.12);
+        color: #bec9ee;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">svelto · Rust → WebAssembly</p>
+      <h1>Counter from <code>Counter.svelte</code></h1>
+      <p class="lede">
+        This component was compiled at build time by the real
+        <code>svelte-lang-rust</code> frontend and <code>svelte-gen-rust</code>
+        generator, then mounted with <code>svelte-runtime</code> and
+        <code>svelte-backend-web</code>. Its scoped CSS is injected by the
+        generated <code>mount()</code> function.
+      </p>
+
+      <section class="card">
+        <div id="counter" class="mount-host" aria-live="polite">
+          <span class="placeholder">Loading WebAssembly…</span>
+        </div>
+
+        <div class="toolbar">
+          <button id="restart" type="button">Restart at 0</button>
+          <button id="jump" type="button">Mount at 100</button>
+          <button id="unmount" type="button">Unmount</button>
+        </div>
+
+        <p id="status" class="status" role="status">
+          Waiting for pkg/counter_web.js…
+        </p>
+      </section>
+
+      <p class="hint">
+        Serve this directory over HTTP (for example
+        <code>python -m http.server 8080</code>) so the ES module and
+        <code>.wasm</code> file can load. Click the generated button to
+        increment both the count and its derived double.
+      </p>
+    </main>
+
+    <script type="module">
+      const host = document.querySelector("#counter");
+      const status = document.querySelector("#status");
+      const restart = document.querySelector("#restart");
+      const jump = document.querySelector("#jump");
+      const unmount = document.querySelector("#unmount");
+
+      let mounted = false;
+      let instance;
+
+      // wasm-pack --target web emits `counter_web.js` beside the `.wasm`.
+      let modulePromise;
+      function loadModule() {
+        modulePromise ??= import("./pkg/counter_web.js")
+          .then(async (wasm) => {
+            await wasm.default();
+            return wasm;
+          })
+          .catch((error) => {
+            modulePromise = undefined;
+            throw error;
+          });
+        return modulePromise;
+      }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle("error", isError);
+      }
+
+      function showPlaceholder(message) {
+        const placeholder = document.createElement("span");
+        placeholder.className = "placeholder";
+        placeholder.textContent = message;
+        host.replaceChildren(placeholder);
+      }
+
+      async function mountAt(initial) {
+        try {
+          const wasm = await loadModule();
+          if (mounted) {
+            wasm.unmount_counter();
+          }
+          host.replaceChildren();
+          wasm.mount_counter(host, initial);
+          instance = wasm;
+          mounted = true;
+          setStatus(`Mounted with initial = ${initial}. Click the button to increment.`);
+        } catch (error) {
+          mounted = false;
+          showPlaceholder("Failed to mount the generated Counter.");
+          setStatus(String(error), true);
+          console.error(error);
+        }
+      }
+
+      function showUnmounted() {
+        if (instance) {
+          instance.unmount_counter();
+        }
+        mounted = false;
+        showPlaceholder("Counter unmounted. Restart it at 0 or 100.");
+        setStatus("Runtime disposed; generated DOM roots and scoped CSS were removed.");
+      }
+
+      restart.addEventListener("click", () => mountAt(0));
+      jump.addEventListener("click", () => mountAt(100));
+      unmount.addEventListener("click", showUnmounted);
+
+      // Keep the status line in sync with the generated DOM text.
+      host.addEventListener("click", (event) => {
+        if (!mounted || !(event.target instanceof Element)) {
+          return;
+        }
+        const button = event.target.closest("button");
+        if (button) {
+          setStatus(`Generated button clicked: "${button.textContent.trim()}"`);
+        }
+      });
+
+      mountAt(0);
+    </script>
+  </body>
+</html>
