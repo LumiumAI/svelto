@@ -17,59 +17,60 @@ app.innerHTML = `
   </header>
 
   <main class="workspace">
-    <section class="panel editor-panel" aria-labelledby="source-title">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Input</p>
-          <h2 id="source-title">Component source</h2>
+    <div class="pane pane-left">
+      <section class="panel editor-panel" aria-labelledby="source-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Input</p>
+            <h2 id="source-title">Component source</h2>
+          </div>
+          <label class="language-label" for="language">Script language
+            <select id="language">
+              <option value="lua">Lua</option>
+              <option value="rust">Rust</option>
+            </select>
+          </label>
         </div>
-        <label class="language-label" for="language">Script language
-          <select id="language">
-            <option value="lua">Lua</option>
-            <option value="rust">Rust</option>
-          </select>
-        </label>
-      </div>
-      <div class="editor-toolbar">
-        <span>.svelte</span>
-        <button id="run" type="button">Run <kbd>Ctrl ↵</kbd></button>
-      </div>
-      <textarea id="source" aria-label="Svelte component source" spellcheck="false"></textarea>
-      <p id="mode-note" class="mode-note"></p>
-    </section>
+        <div class="editor-toolbar">
+          <span>.svelte</span>
+          <button id="run" type="button">Run <kbd>Ctrl ↵</kbd></button>
+        </div>
+        <textarea id="source" aria-label="Svelte component source" spellcheck="false"></textarea>
+        <p id="mode-note" class="mode-note"></p>
+      </section>
 
-    <section class="panel output-panel" aria-labelledby="generated-title">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Output</p>
-          <h2 id="generated-title">Generated code</h2>
+      <section id="error-panel" class="panel error-panel" aria-labelledby="error-title" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Diagnostic</p>
+            <h2 id="error-title">Errors</h2>
+          </div>
         </div>
-        <span id="origin" class="badge">Not compiled</span>
-      </div>
-      <pre id="generated" tabindex="0">Run a component to see its generated code.</pre>
-      <p id="warnings" class="warnings" hidden></p>
-    </section>
+        <pre id="errors" role="alert"></pre>
+      </section>
+    </div>
 
-    <section class="panel preview-panel" aria-labelledby="preview-title">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Result</p>
-          <h2 id="preview-title">Live DOM preview</h2>
+    <div class="pane pane-right">
+      <section class="panel result-panel">
+        <div class="panel-heading result-heading">
+          <div class="tab-list" role="tablist" aria-label="Result view">
+            <button class="tab is-active" type="button" role="tab" data-tab="output" aria-selected="true" aria-controls="output-view">Output</button>
+            <button class="tab" type="button" role="tab" data-tab="code" aria-selected="false" aria-controls="code-view">Compiled code</button>
+          </div>
+          <div class="result-meta">
+            <span id="origin" class="badge">Not compiled</span>
+            <span id="status" class="status" role="status">Ready</span>
+          </div>
         </div>
-        <span id="status" class="status" role="status">Ready</span>
-      </div>
-      <div id="preview" class="preview" aria-label="Rendered component"></div>
-    </section>
-
-    <section id="error-panel" class="panel error-panel" aria-labelledby="error-title" hidden>
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Diagnostic</p>
-          <h2 id="error-title">Errors</h2>
+        <div id="output-view" class="tab-view output-view" role="tabpanel">
+          <div id="preview" class="preview" aria-label="Rendered component"></div>
         </div>
-      </div>
-      <pre id="errors" role="alert"></pre>
-    </section>
+        <div id="code-view" class="tab-view code-view" role="tabpanel" hidden>
+          <pre id="generated" tabindex="0">Run a component to see its generated code.</pre>
+          <p id="warnings" class="warnings" hidden></p>
+        </div>
+      </section>
+    </div>
   </main>
 `;
 
@@ -84,6 +85,26 @@ const status = requiredElement<HTMLSpanElement>("status");
 const modeNote = requiredElement<HTMLParagraphElement>("mode-note");
 const errorPanel = requiredElement<HTMLElement>("error-panel");
 const errors = requiredElement<HTMLPreElement>("errors");
+const resultTabs = [...document.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+const resultViews: Record<string, HTMLElement> = {
+  output: requiredElement<HTMLElement>("output-view"),
+  code: requiredElement<HTMLElement>("code-view"),
+};
+
+for (const tab of resultTabs) {
+  tab.addEventListener("click", () => selectResultTab(tab.dataset.tab ?? "output"));
+}
+
+function selectResultTab(name: string): void {
+  for (const tab of resultTabs) {
+    const active = tab.dataset.tab === name;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
+  }
+  for (const [key, view] of Object.entries(resultViews)) {
+    view.hidden = key !== name;
+  }
+}
 
 const sources: Record<Language, string> = {
   lua: DEFAULT_LUA_SOURCE,
