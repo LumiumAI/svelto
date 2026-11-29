@@ -8,6 +8,7 @@ test("compiles and mounts the Lua Counter with the Rust WASM compiler", async ({
   await expect(button).toContainText("0 x 2 = 0");
   await page.getByRole("tab", { name: "Compiled code" }).click();
   await expect(page.locator("#generated")).toContainText("function M.mount");
+  await expect(page.locator("#generated")).toHaveAttribute("data-highlighted", "lua");
   await page.getByRole("tab", { name: "Output" }).click();
   await button.click();
   await expect(button).toContainText("1 x 2 = 2");
@@ -47,6 +48,7 @@ test("runs the precompiled Rust Counter and task list with generated Rust and IR
   await expect(page.locator("#preview h1")).toHaveText("Counter + tasks");
   await page.getByRole("tab", { name: "Compiled code" }).click();
   await expect(page.locator("#generated")).toContainText("Component IR");
+  await expect(page.locator("#generated")).toHaveAttribute("data-highlighted", "rust");
   await page.getByRole("tab", { name: "Output" }).click();
   await button.click();
   await expect(button).toContainText("1 x 2 = 2");

@@ -11,7 +11,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "fengari": "0.1.5"
+    "fengari": "0.1.5",
+    "shiki": "3.23.0"
   },
   "devDependencies": {
     "@playwright/test": "1.49.1",

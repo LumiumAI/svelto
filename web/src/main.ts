@@ -182,6 +182,8 @@ async function runComponent(): Promise<void> {
     if (sequence !== runSequence) return;
 
     generated.textContent = result.code;
+    delete generated.dataset.highlighted;
+    void highlightGenerated(result.code, selected);
     origin.textContent = result.origin === "sample" ? "Development sample" : "WASM compiler";
     origin.dataset.origin = result.origin;
     warnings.hidden = result.warnings.length === 0;
@@ -242,6 +244,21 @@ async function runComponent(): Promise<void> {
     running = false;
     run.disabled = false;
     if (sequence !== runSequence) status.textContent = "Ready";
+  }
+}
+
+async function highlightGenerated(code: string, language: Language): Promise<void> {
+  try {
+    const { highlightCode } = await import("./highlight");
+    const highlighted = await highlightCode(code, language);
+    if (generated.textContent !== code) return;
+    const { scrollTop, scrollLeft } = generated;
+    generated.replaceChildren(highlighted);
+    generated.scrollTop = scrollTop;
+    generated.scrollLeft = scrollLeft;
+    generated.dataset.highlighted = language;
+  } catch (error) {
+    console.warn("Generated code syntax highlighting unavailable", error);
   }
 }
 
