@@ -18,8 +18,9 @@ npm run dev
 
 Open the URL printed by Vite. The editor has separate Lua and Rust samples, a
 Run button (also `Ctrl+Enter`), generated code, warnings/errors, and a live DOM
-preview. The generated-code panel is syntax-highlighted with Shiki; the Lua and
-Rust grammars and the highlighter itself load on demand.
+preview. The Lua and Rust script blocks in the source editor and the generated
+code panel are syntax-highlighted with Shiki; the grammars and highlighter load
+on demand.
 
 ```sh
 npm test          # Vitest + jsdom

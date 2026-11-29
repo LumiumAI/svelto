@@ -35,7 +35,10 @@ app.innerHTML = `
           <span>.svelte</span>
           <button id="run" type="button">Run <kbd>Ctrl ↵</kbd></button>
         </div>
-        <textarea id="source" aria-label="Svelte component source" spellcheck="false"></textarea>
+        <div class="editor">
+          <pre id="source-highlight" class="editor-highlight" aria-hidden="true"></pre>
+          <textarea id="source" aria-label="Svelte component source" spellcheck="false" wrap="off"></textarea>
+        </div>
         <p id="mode-note" class="mode-note"></p>
       </section>
 
@@ -76,6 +79,7 @@ app.innerHTML = `
 
 const language = requiredElement<HTMLSelectElement>("language");
 const source = requiredElement<HTMLTextAreaElement>("source");
+const sourceHighlight = requiredElement<HTMLPreElement>("source-highlight");
 const run = requiredElement<HTMLButtonElement>("run");
 const generated = requiredElement<HTMLPreElement>("generated");
 const origin = requiredElement<HTMLSpanElement>("origin");
@@ -114,10 +118,12 @@ let activeRuntime: SveltoLuaRuntime | undefined;
 let activeRustDispose: (() => void) | undefined;
 let selectedLanguage: Language = "lua";
 let runSequence = 0;
+let editorHighlightSequence = 0;
 let running = false;
 
 source.value = sources.lua;
 updateModeNote();
+updateEditorHighlight();
 
 language.addEventListener("change", () => {
   const next = language.value as Language;
@@ -126,8 +132,11 @@ language.addEventListener("change", () => {
   source.value = sources[next];
   runSequence += 1;
   updateModeNote();
+  updateEditorHighlight();
 });
 run.addEventListener("click", () => void runComponent());
+source.addEventListener("input", updateEditorHighlight);
+source.addEventListener("scroll", syncEditorScroll, { passive: true });
 source.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
@@ -143,6 +152,30 @@ if (document.readyState === "complete") {
 
 function currentLanguage(): Language {
   return selectedLanguage;
+}
+
+function updateEditorHighlight(): void {
+  const code = source.value;
+  const sequence = ++editorHighlightSequence;
+  sourceHighlight.textContent = code;
+  source.classList.add("is-highlighted");
+  syncEditorScroll();
+  void (async () => {
+    try {
+      const { highlightSource } = await import("./highlight");
+      const highlighted = await highlightSource(code);
+      if (sequence !== editorHighlightSequence) return;
+      sourceHighlight.replaceChildren(highlighted);
+      syncEditorScroll();
+    } catch (error) {
+      console.warn("Source syntax highlighting unavailable", error);
+    }
+  })();
+}
+
+function syncEditorScroll(): void {
+  sourceHighlight.scrollTop = source.scrollTop;
+  sourceHighlight.scrollLeft = source.scrollLeft;
 }
 
 function updateModeNote(): void {

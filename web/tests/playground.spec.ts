@@ -4,6 +4,16 @@ test("compiles and mounts the Lua Counter with the Rust WASM compiler", async ({
   await page.goto("/");
   await expect(page.locator("#status")).toHaveText("Component mounted");
   await expect(page.locator("#origin")).toHaveText("WASM compiler");
+  await expect
+    .poll(() => page.locator("#source-highlight .shiki span[style]").count())
+    .toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => {
+      const textarea = document.querySelector<HTMLTextAreaElement>("#source");
+      const overlay = document.querySelector<HTMLPreElement>("#source-highlight");
+      return textarea !== null && overlay !== null && textarea.value === overlay.textContent;
+    }),
+  ).toBe(true);
   const button = page.locator("#preview button");
   await expect(button).toContainText("0 x 2 = 0");
   await page.getByRole("tab", { name: "Compiled code" }).click();
@@ -41,6 +51,16 @@ test("runs the precompiled Rust Counter and task list with generated Rust and IR
   await page.goto("/");
   await expect(page.locator("#status")).toHaveText("Component mounted");
   await page.locator("#language").selectOption("rust");
+  await expect
+    .poll(() => page.locator("#source-highlight .shiki span[style]").count())
+    .toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => {
+      const textarea = document.querySelector<HTMLTextAreaElement>("#source");
+      const overlay = document.querySelector<HTMLPreElement>("#source-highlight");
+      return textarea !== null && overlay !== null && textarea.value === overlay.textContent;
+    }),
+  ).toBe(true);
   await page.locator("#run").click();
   await expect(page.locator("#status")).toHaveText("Rust Counter mounted");
   const button = page.locator("#preview .counter button");

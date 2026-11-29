@@ -133,21 +133,44 @@ kbd { margin-left: 0.35rem; color: var(--muted); font: 0.65rem ui-monospace, mon
   font: 0.7rem ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
-#source {
-  display: block;
+.editor {
+  position: relative;
   flex: 1;
-  width: 100%;
   min-height: 12rem;
-  resize: none;
-  border: 0;
-  outline: 0;
-  padding: 1rem;
-  color: #ddd8ff;
+  overflow: hidden;
   background: var(--inset);
+}
+#source, #source-highlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  padding: 1rem;
   font: 0.84rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
   tab-size: 2;
+  white-space: pre;
 }
+#source {
+  z-index: 1;
+  resize: none;
+  outline: 0;
+  overflow: auto;
+  color: #ddd8ff;
+  background: transparent;
+  caret-color: #ddd8ff;
+}
+#source.is-highlighted { color: transparent; }
+#source.is-highlighted::selection { color: transparent; background: rgba(183, 166, 255, 0.35); }
 #source:focus { box-shadow: inset 2px 0 0 var(--accent); }
+#source-highlight {
+  z-index: 0;
+  overflow: hidden;
+  color: #ddd8ff;
+  background: var(--inset);
+  pointer-events: none;
+}
 .mode-note {
   margin: 0;
   padding: 0.65rem 1rem;
@@ -251,7 +274,7 @@ kbd { margin-left: 0.35rem; color: var(--muted); font: 0.65rem ui-monospace, mon
   }
   .pane { gap: 2px; }
   .editor-panel, .result-panel, .error-panel { flex: none; }
-  #source { min-height: 22rem; }
+  .editor { min-height: 22rem; }
   #generated { min-height: 18rem; max-height: 30rem; }
   .preview { min-height: 18rem; }
 }
