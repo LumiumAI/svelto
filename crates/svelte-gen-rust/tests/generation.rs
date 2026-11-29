@@ -135,6 +135,21 @@ fn todo_list_uses_region_helpers_item_signals_and_fallback() {
 }
 
 #[test]
+fn keyed_whole_item_keys_clone_the_raw_reference_directly() {
+    let source = r#"
+<script lang="rs">
+let mut items = state!(Vec::<String>::new());
+</script>
+<ul>{#each items as item, index (item)}<li>{item}{index}</li>{/each}</ul>
+"#;
+    let code = pipeline(source, "KeyedItems").code();
+    syn::parse_file(&code).unwrap();
+    assert!(code.contains("render_keyed_each"), "{code}");
+    assert!(code.contains("::std::clone::Clone::clone"), "{code}");
+    assert!(!code.contains("__svelte_raw_item"), "{code}");
+}
+
+#[test]
 fn dynamic_attrs_preserve_the_scoped_base_class() {
     let compiled = fixture("DynamicAttrs");
     let output = compiled.generate(&EmitOptions::default()).unwrap();

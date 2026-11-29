@@ -17,7 +17,8 @@ use svelte_lang_rust::{
 };
 
 use crate::rewrite::{
-    rewrite_block, rewrite_expression, rewrite_key_expression, rewrite_template_expression,
+    RewrittenKey, rewrite_block, rewrite_expression, rewrite_key_expression,
+    rewrite_template_expression,
 };
 
 /// Client-side Rust code generator for the built-in Rust frontend.
@@ -1137,13 +1138,20 @@ impl<'a> Generator<'a> {
                             "keyed each region is missing its expression plan",
                         )
                     })?;
-                    let key = rewrite_key_expression(key_plan, key_expression, &self.names, &each)?;
+                    let key =
+                        match rewrite_key_expression(key_plan, key_expression, &self.names, &each)?
+                        {
+                            RewrittenKey::CloneItem => quote!(::std::clone::Clone::clone),
+                            RewrittenKey::Expression(key) => {
+                                quote!(move |__svelte_raw_item| #key)
+                            }
+                        };
                     Ok(quote! {
                         let _ = rt.render_keyed_each(
                             #parent,
                             #anchor,
                             move || #items,
-                            move |__svelte_raw_item| #key,
+                            #key,
                             #render,
                             #fallback,
                         );

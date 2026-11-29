@@ -21,6 +21,7 @@ enum Access<'a> {
 struct RawItem<'a> {
     accesses: &'a [RustKeyAccessPlan],
     projections: HashMap<SymbolId, TokenStream>,
+    whole_item_symbols: HashSet<SymbolId>,
 }
 
 struct Rewriter<'a> {
@@ -146,6 +147,14 @@ impl<'a> Rewriter<'a> {
                     .and_then(|raw| raw.projections.get(&access.symbol))
                     .cloned()
                     .expect("raw item access has a pattern projection");
+                if matches!(expr, Expr::Path(_))
+                    && self
+                        .raw_item
+                        .as_ref()
+                        .is_some_and(|raw| raw.whole_item_symbols.contains(&access.symbol))
+                {
+                    return quote!(::std::clone::Clone::clone(__svelte_raw_item));
+                }
                 let place = if matches!(expr, Expr::Path(_)) {
                     root
                 } else {
@@ -346,12 +355,17 @@ pub(crate) fn rewrite_block(
     Ok(rewriter.fold_block(block).to_token_stream())
 }
 
+pub(crate) enum RewrittenKey {
+    CloneItem,
+    Expression(TokenStream),
+}
+
 pub(crate) fn rewrite_key_expression(
     key: &RustKeyExpressionPlan,
     expression: &RustTemplateExprPlan,
     names: &HashMap<SymbolId, Ident>,
     each: &RustEachBindingPlan,
-) -> Result<TokenStream, CompileError> {
+) -> Result<RewrittenKey, CompileError> {
     let expr = syn::parse_str::<Expr>(&key.source).map_err(|error| {
         CompileError::new(format!("invalid Rust each key: {error}"))
             .with_code("rust_each_key_syntax")
@@ -363,23 +377,33 @@ pub(crate) fn rewrite_key_expression(
         .filter(|access| outer_reads.contains(&access.symbol))
         .cloned()
         .collect();
+    let (projections, whole_item_symbols) = raw_item_projections(each)?;
+    if matches!(expr, Expr::Path(_))
+        && key
+            .item_accesses
+            .iter()
+            .any(|access| whole_item_symbols.contains(&access.symbol))
+    {
+        return Ok(RewrittenKey::CloneItem);
+    }
     let raw = RawItem {
         accesses: &key.item_accesses,
-        projections: raw_item_projections(each)?,
+        projections,
+        whole_item_symbols,
     };
     let mut rewriter = Rewriter::new(&key.source, &outer, names, None, Some(raw));
-    Ok(rewriter.rewrite(&expr))
+    Ok(RewrittenKey::Expression(rewriter.rewrite(&expr)))
 }
 
 fn raw_item_projections(
     each: &RustEachBindingPlan,
-) -> Result<HashMap<SymbolId, TokenStream>, CompileError> {
+) -> Result<(HashMap<SymbolId, TokenStream>, HashSet<SymbolId>), CompileError> {
     if each
         .key_plan
         .as_ref()
         .is_some_and(|key| key.item_accesses.is_empty())
     {
-        return Ok(HashMap::new());
+        return Ok((HashMap::new(), HashSet::new()));
     }
     let pattern = syn::parse::Parser::parse2(
         syn::Pat::parse_single,
@@ -395,8 +419,10 @@ fn raw_item_projections(
     let ident = format_ident!("__svelte_raw_item");
     let mut bindings = HashMap::new();
     project_pattern(&pattern, quote!((*#ident)), &mut bindings)?;
+    let whole_item_names = whole_item_bindings(&pattern);
 
     let mut projections = HashMap::new();
+    let mut whole_item_symbols = HashSet::new();
     for binding in &each.bindings {
         let Some(symbol) = binding.symbol else {
             continue;
@@ -406,6 +432,9 @@ fn raw_item_projections(
         }
         if let Some(root) = bindings.get(&binding.name) {
             projections.insert(symbol, root.clone());
+            if whole_item_names.contains(&binding.name) {
+                whole_item_symbols.insert(symbol);
+            }
         }
     }
     if let Some(key) = &each.key_plan {
@@ -425,7 +454,7 @@ fn raw_item_projections(
             }
         }
     }
-    Ok(projections)
+    Ok((projections, whole_item_symbols))
 }
 
 fn project_pattern(
@@ -503,6 +532,30 @@ fn project_pattern(
         _ => {}
     }
     Ok(())
+}
+
+fn whole_item_bindings(pattern: &syn::Pat) -> HashSet<String> {
+    let mut names = HashSet::new();
+    collect_whole_item_bindings(pattern, &mut names);
+    names
+}
+
+fn collect_whole_item_bindings(pattern: &syn::Pat, names: &mut HashSet<String>) {
+    match pattern {
+        syn::Pat::Ident(ident) => {
+            if ident.ident != "_" {
+                names.insert(ident.ident.to_string());
+            }
+        }
+        syn::Pat::Type(typed) => collect_whole_item_bindings(&typed.pat, names),
+        syn::Pat::Paren(paren) => collect_whole_item_bindings(&paren.pat, names),
+        syn::Pat::Or(or) => {
+            for case in &or.cases {
+                collect_whole_item_bindings(case, names);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn projection_error(message: impl Into<String>) -> CompileError {
