@@ -9,6 +9,13 @@ export default defineConfig({
   define: { process: "undefined", "process.env": "{}" },
   optimizeDeps: {
     esbuildOptions: { define: { process: "undefined", "process.env": "{}" } },
+    include: [
+      "shiki/core",
+      "shiki/engine/javascript",
+      "@shikijs/langs/lua",
+      "@shikijs/langs/rust",
+      "@shikijs/themes/github-dark",
+    ],
   },
   // String/table libraries import all Node-facing libraries just for lua_assert.
   resolve: { alias: [{ find: /^\.\/lualib\.js$/, replacement: fengariAssert }] },

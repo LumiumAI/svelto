@@ -6,8 +6,7 @@ import {
   type HighlighterCore,
   type ThemedToken,
 } from "shiki/core";
-import { createOnigurumaEngine } from "shiki/engine/oniguruma";
-import onigWasmUrl from "shiki/onig.wasm?url";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
 export type HighlightLanguage = "lua" | "rust";
 
@@ -23,7 +22,7 @@ function loadHighlighter(): Promise<HighlighterCore> {
   highlighterPromise ??= createHighlighterCore({
     themes: [githubDark],
     langs: [lua, rust],
-    engine: createOnigurumaEngine(() => fetch(onigWasmUrl)),
+    engine: createJavaScriptRegexEngine(),
   }).catch((error: unknown) => {
     highlighterPromise = undefined;
     throw error;
